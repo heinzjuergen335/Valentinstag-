@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Valentinstag? 💘</title>
+  <style>
+    :root { --bg:#fff5f7; --card:#ffffff; --text:#1f2937; --pink:#ff4d6d; --pink2:#ff8fab; }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0; min-height:100vh; display:grid; place-items:center;
+      background: radial-gradient(circle at top, var(--bg), #ffe3ea);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      overflow:hidden;
+    }
+    .card{
+      width:min(560px, 92vw);
+      background:var(--card);
+      border-radius:18px;
+      padding:28px 22px;
+      box-shadow:0 14px 40px rgba(0,0,0,.08);
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+    }
+    h1{ margin:6px 0 10px; font-size:1.9rem; }
+    p{ margin:0 0 18px; opacity:.86; line-height:1.35; }
+    .heart{
+      width:92px; height:92px; margin:0 auto 10px;
+      background: linear-gradient(135deg, var(--pink), var(--pink2));
+      transform: rotate(45deg);
+      border-radius:16px;
+      position:relative;
+      animation:pulse 1.2s ease-in-out infinite;
+    }
+    .heart::before, .heart::after{
+      content:""; position:absolute; width:92px; height:92px; background:inherit; border-radius:50%;
+    }
+    .heart::before{ left:-46px; top:0; }
+    .heart::after{ left:0; top:-46px; }
+    @keyframes pulse{
+      0%,100%{ transform:rotate(45deg) scale(1); }
+      50%{ transform:rotate(45deg) scale(1.07); }
+    }
+
+    .btns{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:8px; }
+    button{
+      border:0; padding:12px 18px; border-radius:999px;
+      font-weight:800; cursor:pointer; font-size:1rem;
+      transition: transform .08s ease, box-shadow .2s ease;
+      user-select:none;
+    }
+    #yes{
+      background: linear-gradient(135deg, var(--pink), var(--pink2));
+      color:white;
+      box-shadow:0 10px 25px rgba(255,77,109,.35);
+    }
+    #yes:active{ transform:scale(.98); }
+    #no{
+      background:#f3f4f6; color:#111827;
+      position:relative;
+    }
+
+    .msg{
+      margin-top:18px;
+      padding:14px 12px;
+      border-radius:14px;
+      background:#fff0f5;
+      display:none;
+      font-weight:700;
+    }
+    .tiny{ margin-top:10px; font-size:.85rem; opacity:.7; }
+    .badge{
+      display:inline-block; padding:6px 10px; border-radius:999px;
+      background:#ffe3ea; font-weight:800; margin-bottom:10px;
+    }
+
+    /* confetti hearts */
+    .float{
+      position:fixed; left:0; top:0; width:100%; height:100%;
+      pointer-events:none; overflow:hidden;
+    }
+    .h{
+      position:absolute;
+      font-size:18px;
+      animation: fall linear forwards;
+      opacity:.9;
+    }
+    @keyframes fall{
+      0%{ transform: translateY(-40px) rotate(0deg); }
+      100%{ transform: translateY(calc(100vh + 80px)) rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="float" id="float"></div>
+
+  <div class="card" id="card">
+    <div class="badge">Wichtige Durchsage 🚨</div>
+    <div class="heart" aria-hidden="true"></div>
+
+    <!-- ANPASSEN: Name -->
+    <h1>Hey <span id="name">❤️</span>, willst du mein Valentinstag sein? 💘</h1>
+
+    <p>
+      Ich habe das offiziell geprüft (mit sehr seriöser Wissenschaft 🧪).<br>
+      Ergebnis: <b>Du + Ich = sehr cute</b> 🥰
+    </p>
+
+    <div class="btns">
+      <button id="yes">Ja, safe! 😍</button>
+      <button id="no">Nein 🙈</button>
+    </div>
+
+    <div class="msg" id="msg">
+      YAAAY! 💖 Dann ist es offiziell: Du bist mein Valentinstag! 🌹<br>
+      (Der „Nein“-Button hatte übrigens keine Chance 😌)
+    </div>
+
+    <div class="tiny">
+      Tipp: Wenn du „Ja“ drückst, öffnet sich direkt eine Nachricht. ✉️
+    </div>
+  </div>
+
+<script>
+  // ========= ANPASSEN =========
+  const NAME = "dein Name hier"; // z.B. "Lea"
+  // WhatsApp Link: Telefonnummer im internationalen Format ohne + (z.B. 49 für DE)
+  // Beispiel: https://wa.me/491751234567?text=...
+  const YES_LINK = "https://wa.me/491751234567?text=" + encodeURIComponent("JA! 💖 Ich bin dein Valentinstag 😍🌹");
+  // ============================
+
+  document.getElementById("name").textContent = NAME;
+
+  const noBtn = document.getElementById("no");
+  const yesBtn = document.getElementById("yes");
+  const card = document.getElementById("card");
+  const msg = document.getElementById("msg");
+  const float = document.getElementById("float");
+
+  // "Nein" weicht aus (lustig)
+  noBtn.addEventListener("mouseenter", moveNo);
+  noBtn.addEventListener("click", moveNo);
+
+  function moveNo(){
+    const rect = card.getBoundingClientRect();
+    const btnRect = noBtn.getBoundingClientRect();
+    const padding = 14;
+
+    const maxX = rect.width - btnRect.width - padding;
+    const maxY = rect.height - btnRect.height - padding;
+
+    const x = Math.random() * (maxX - padding) + padding;
+    const y = Math.random() * (maxY - padding) + padding;
+
+    noBtn.style.position = "absolute";
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+  }
+
+  // "Ja" -> Nachricht + Herzen + Link öffnen
+  yesBtn.addEventListener("click", () => {
+    msg.style.display = "block";
+    yesBtn.disabled = true;
+    noBtn.disabled = true;
+    yesBtn.textContent = "JA! 💞";
+
+    confettiHearts(30);
+
+    // nach kurzer Pause Link öffnen
+    setTimeout(() => window.location.href = YES_LINK, 900);
+  });
+
+  function confettiHearts(n){
+    for(let i=0;i<n;i++){
+      const el = document.createElement("div");
+      el.className = "h";
+      el.textContent = Math.random() > 0.5 ? "💖" : "💘";
+      el.style.left = Math.random()*100 + "vw";
+      el.style.animationDuration = (1.6 + Math.random()*1.6) + "s";
+      el.style.fontSize = (14 + Math.random()*18) + "px";
+      el.style.opacity = (0.6 + Math.random()*0.4);
+      float.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+  }
+</script>
+</body>
+</html>
